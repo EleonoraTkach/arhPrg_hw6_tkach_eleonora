@@ -1,20 +1,23 @@
-import asyncio
 from converters import *
 
-def main():    
-    amount = int(input('Введите значение в USD: \n'))
-    
-    converter = UsdRubConverter()
-    print(f"{amount} USD to RUB: {converter.convert_usd_to_rub(amount)}")
-    
-    converter = UsdEurConverter()
-    print(f"{amount} USD to EUR: {converter.convert_usd_to_eur(amount)}")
-    
-    converter = UsdGbpConverter()
-    print(f"{amount} USD to GBP: {converter.convert_usd_to_gbp(amount)}")
-    
-    converter = UsdCnyConverter()
-    print(f"{amount} USD to CNY: {converter.convert_usd_to_cny(amount)}")
+def main():
+
+    amount = float(input("Введите значение в USD:\n"))
+
+    http_client = HttpClient()
+    cache_manager = CacheManager()
+
+    exchange_service = ExchangeRateService(http_client, cache_manager, 'USD')
+
+    currencies = ["RUB", "EUR", "GBP", "CNY"]
+
+    for currency in currencies:
+        try:
+            result = exchange_service.convert(amount, currency)
+            print(f"{amount} USD to {currency}: {result}")
+        except ValueError as e:
+            print(f"Ошибка конвертации {currency}: {e}")
+
 
 if __name__ == "__main__":
     main()
